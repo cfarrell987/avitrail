@@ -27,9 +27,16 @@ The application consists of a Django backend and a Vue 3 frontend.
 
 ### Quick start (Docker)
 1. Clone the repository
-2. `docker compose up -d` — brings up Postgres, the Django backend (migrations run automatically on boot), and the frontend (built and served via nginx)
+2. `docker compose up -d` — brings up Postgres, the Django backend (migrations run automatically on boot), and the frontend (built and served via nginx). `docker-compose.override.yml` is merged in automatically and adds a bind mount for live code reload during development; airports/airlines import on startup and re-import weekly via an ofelia sidecar.
 3. Navigate to `http://localhost:8080` in your browser
 4. *Optional* Create a superuser: `docker compose exec web python manage.py createsuperuser`
+
+#### Deploying (Portainer or similar)
+`docker-compose.yml` is safe to deploy as-is — it has no dev bind mount, so it runs whatever the images contain. Deploy tools that don't merge override files (e.g. Portainer) will never see `docker-compose.override.yml`, which is exactly what you want there. The only runtime config a remote deployment needs is:
+- `frontend` service: `API_BASE_URL` set to wherever the backend is reachable from the browser (e.g. `http://<host-ip>:8000/api`)
+- `web` service: `CORS_ALLOWED_ORIGINS`/`CSRF_TRUSTED_ORIGINS` including that same origin
+
+For local development with live code reload, just run `docker compose up` as above — the override file's `./avitrail:/app` mount does it.
 
 ### Frontend (local dev)
 For active frontend development, run it outside Docker so you get Vite's dev server (hot reload, etc.) instead of a static nginx build:

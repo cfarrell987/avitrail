@@ -1,0 +1,17 @@
+# Local development overlay — merged automatically by plain
+# `docker compose up`, so the default dev workflow is unchanged. Portainer
+# and any other deploy tool that doesn't merge overrides runs only the
+# base docker-compose.yml, which is safe to deploy as-is (AVI-41).
+#
+# The one thing this overlay adds is live code reload: it bind-mounts the
+# backend source tree over /app so edits on the host show up in the running
+# container. The venv lives at /opt/venv (outside /app), so the mount only
+# shadows app code. Note that this path resolves relative to wherever the
+# stack is deployed — a Portainer host with no avitrail/ checkout gets an
+# empty directory mounted, shadowing everything the image baked in and
+# producing `python: can't open file '/app/manage.py'`. That's exactly why
+# the mount lives here instead of in the base file.
+services:
+  web:
+    volumes:
+      - ./avitrail:/app
