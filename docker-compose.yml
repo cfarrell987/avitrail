@@ -5,8 +5,10 @@ services:
       context: .
       dockerfile: Dockerfile-backend
     image: crow987/avitrail:latest
-    volumes:
-      - ./avitrail:/app
+    # No bind mount here on purpose: this file is deployment-safe and runs
+    # whatever the image actually contains. Local dev live-reload comes from
+    # docker-compose.override.yml (auto-merged by plain `docker compose up`,
+    # invisible to Portainer). See AVI-41.
     ports:
       - 8000:8000
     environment:
